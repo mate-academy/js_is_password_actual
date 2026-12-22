@@ -4,11 +4,10 @@ describe("Function 'isPasswordActual':", () => {
   const isPasswordActual = require('./isPasswordActual');
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
   const NOW = new Date(Date.UTC(2021, 5, 10));
-
-  let dateNowSpy;
+  const RealDate = global.Date;
 
   const getDatePartsDaysAgo = (baseDate, daysAgo) => {
-    const target = new Date(baseDate.getTime() - daysAgo * MS_PER_DAY);
+    const target = new RealDate(baseDate.getTime() - daysAgo * MS_PER_DAY);
 
     return {
       year: target.getUTCFullYear(),
@@ -18,11 +17,25 @@ describe("Function 'isPasswordActual':", () => {
   };
 
   beforeEach(() => {
-    dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(NOW.getTime());
+    class MockDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) {
+          super(NOW.getTime());
+        } else {
+          super(...args);
+        }
+      }
+
+      static now() {
+        return NOW.getTime();
+      }
+    }
+
+    global.Date = MockDate;
   });
 
   afterEach(() => {
-    dateNowSpy.mockRestore();
+    global.Date = RealDate;
   });
 
   it('should be declared', () => {
